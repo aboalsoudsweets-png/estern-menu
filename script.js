@@ -42,7 +42,7 @@ ingredients: []
 id: "400",
 nameAr: "   اسطنبولية و نابلسية مشكل",
 nameEn: "",
-price: 540,
+price: 575,
 category: "konafa",
 image: "503.JPG",
 desc: "",
