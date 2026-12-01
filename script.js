@@ -1,4 +1,4 @@
-const drinks = [
+noconst drinks = [
 {
 id: "4",
 nameAr: " كنافة نابلسية",
@@ -355,7 +355,7 @@ ingredients: ["حبوب قهوة عربية", "ماء", "رغوة حليب"]
 id: "21",
 nameAr: "عش البلبل لوز",
 nameEn: "",
-price: 680,
+price: 750,
 category: "baqlawa",
 image: "21.png",
 desc: "حلوى من الكنافة على   كل دائري محشوة باللوز الحلو",
