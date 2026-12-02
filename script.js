@@ -1,4 +1,4 @@
-noconst drinks = [
+const drinks = [
 {
 id: "4",
 nameAr: " كنافة نابلسية",
@@ -566,10 +566,58 @@ weightModalClose: document.getElementById("weight-modal-close")
 };
 
 // ========== INITIALIZATION ==========
+// ========== FIREBASE (للأسعار فقط) ==========
+const firebaseConfig = {
+  apiKey: "AIzaSyBFBnaSspqZZ32YPQOlVFxLC23Ik5LalEM",
+  authDomain: "abo-alsoude.firebaseapp.com",
+  projectId: "abo-alsoude",
+  storageBucket: "abo-alsoude.firebasestorage.app",
+  messagingSenderId: "207897769616",
+  appId: "1:207897769616:web:28a481314624f92ea50a15",
+  measurementId: "G-C39993QJZF"
+};
+
+// نقرأ السعر المعدّل (priceOverride) بس. حالة الإخفاء/التوفر بنتجاهلها
+// عشان الصنف يفضل ظاهر في المنيو حتى لو مقفول في موقع الطلبات.
+async function syncPricesFromFirebase() {
+  try {
+    if (typeof firebase === "undefined") return;
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const snapshot = await db.collection("products").get();
+    const overrides = new Map();
+    snapshot.docs.forEach(doc => {
+      const data = doc.data();
+      if (typeof data.priceOverride === "number" && data.priceOverride > 0) {
+        overrides.set(data.id, data.priceOverride);
+      }
+    });
+
+    let changed = false;
+    drinks.forEach(item => {
+      const p = overrides.get(item.id);
+      if (p !== undefined && p !== item.price) {
+        item.price = p;
+        changed = true;
+      }
+    });
+
+    // نحدّث الكروت المعروضة دلوقتي
+    if (changed) {
+      if (state.currentSub) filterSubCategory(state.currentSub);
+      else if (!["none", "baqlawa"].includes(state.currentFilter)) renderDrinks();
+    }
+  } catch (error) {
+    console.error("🔥 تعذّر تحميل الأسعار المعدّلة:", error);
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
 renderDrinks();
 setupEventListeners();
 hideLoadingScreen();
+syncPricesFromFirebase();
 
 });
 
@@ -638,6 +686,7 @@ const baqlawaTypes = [
 
 function filterDrinks(category) {
 state.currentFilter = category;
+state.currentSub = null;
 const subContainer = document.getElementById("sub-filters-container");
 
 DOM.filterBtns.forEach(btn => {
@@ -662,6 +711,7 @@ renderDrinks();
 }
 
 function filterSubCategory(subId) {
+state.currentSub = subId;
 const typeData = baqlawaTypes.find(t => t.id === subId);
 
 const filtered = drinks.filter(d =>
@@ -973,4 +1023,3 @@ closeWeightModal();
 }
 });
 }
-
