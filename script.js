@@ -72,7 +72,7 @@ ingredients: []
 id: "2",
 nameAr: "صحن اسطنبولية",
 nameEn: " نوع خشنة ناعمة بتتعمل بالسمنة البلدي محشية جبنة عكاوي ونابلسية",
-price: 100 ,
+price: 110 ,
 category: "konafa",
 image: "2000.jpg",
 desc: "",
